@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Timer Vocale</string>
+    <string name="activity_label">Attività %1$s</string>
+    <string name="loading">Preparo il riconoscimento vocale…</string>
+    <string name="listening">In ascolto</string>
+    <string name="listening_stop">In ascolto di «stop»</string>
+    <string name="hint_start">inizio attività</string>
+    <string name="hint_end">fine attività</string>
+    <string name="hint_countdown">countdown un minuto e trenta secondi</string>
+    <string name="hint_stop">stop</string>
+    <string name="bad_countdown">Non ho capito il tempo. Di\' per esempio «countdown due minuti»</string>
+    <string name="no_mic">Serve il permesso del microfono. Tocca qui per concederlo</string>
+    <string name="mic_error">Microfono non disponibile. Tocca qui per riprovare</string>
+    <string name="model_error">Riconoscimento vocale non avviato. Tocca qui per riprovare</string>
+</resources>
