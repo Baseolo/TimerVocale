@@ -1,6 +1,5 @@
 * text=auto
 gradlew text eol=lf
 *.bat text eol=crlf
-*.pcm binary
 *.apk binary
 app/src/main/assets/model-it/** binary

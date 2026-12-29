@@ -1,11 +1,8 @@
 package it.timervocale
 
-import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.min
@@ -22,20 +19,30 @@ fun cueFor(remaining: Int): Cue? = when {
     else -> null
 }
 
-/** I tre suoni del countdown sono sintetizzati, così volume e durata si regolano qui. */
-class Sounds(context: Context) {
+/** Conferma di un comando: due note morbide che salgono (do-sol), diverse dai suoni del countdown. */
+internal fun confirmTone(rate: Int): ShortArray {
+    val second = rate * 110 / 1000
+    return ShortArray(rate * 380 / 1000) { i ->
+        fun note(hz: Double, from: Int): Double {
+            val t = (i - from).toDouble() / rate
+            if (t < 0) return 0.0
+            val wave = sin(2 * PI * hz * t) + 0.25 * sin(4 * PI * hz * t)
+            return wave * min(1.0, t / 0.005) * exp(-11 * t)
+        }
+        val end = min(1.0, (rate * 380 / 1000 - 1 - i) / (rate * 0.02))
+        ((note(523.25, 0) + note(783.99, second)) * end * 0.4 * Short.MAX_VALUE).toInt().toShort()
+    }
+}
+
+/** Tutti i suoni sono sintetizzati, così volume e durata si regolano qui. */
+class Sounds {
     private val tracks = mapOf(
         Cue.LIGHT to track(tone(hz = 1000.0, ms = 50, volume = 0.12, square = false)),
         Cue.MEDIUM to track(tone(hz = 880.0, ms = 220, volume = 0.55, square = false)),
         Cue.END to track(tone(hz = 1500.0, ms = 350, volume = 0.95, square = true)),
     )
 
-    // "bene", voce femminile registrata: PCM 16 bit mono 44,1 kHz
-    private val confirmPcm = context.resources.openRawResource(R.raw.conferma).use { it.readBytes() }.let { bytes ->
-        ShortArray(bytes.size / 2).also {
-            ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it)
-        }
-    }
+    private val confirmPcm = confirmTone(RATE)
     private val confirmTrack = track(confirmPcm)
     val confirmMs = confirmPcm.size * 1000L / RATE
 

@@ -53,13 +53,15 @@ class VoiceCheck : Instrumentation() {
                 if (!ok) failed++
                 out.append("${if (ok) "OK  " else "FAIL"} \"$phrase\" -> $got  sentito=$heard\n")
             }
-            // senza vocabolario ridotto: la conferma si capisce davvero come "bene"?
-            Recognizer(model, 16000f).use { free ->
-                val pcm = context.assets.open("conferma.wav").readBytes().drop(44).toByteArray()
-                free.acceptWaveForm(pcm, pcm.size)
-                out.append("conferma, ascolto libero: ${free.finalResult}\n")
-            }
-            out.append("${cases.size - failed}/${cases.size} corretti\n")
+            // il suono di conferma non deve valere come comando
+            val tone = confirmTone(16000) + ShortArray(32000)
+            rec.reset()
+            rec.acceptWaveForm(tone, tone.size)
+            val heard = JSONObject(rec.finalResult).optString("text")
+            val toneOk = parseCommand(heard) == null
+            if (!toneOk) failed++
+            out.append("${if (toneOk) "OK  " else "FAIL"} suono di conferma: sentito=[$heard]\n")
+            out.append("${cases.size} frasi, $failed errori\n")
         } catch (e: Throwable) {
             failed++
             out.append(e.stackTraceToString())

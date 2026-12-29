@@ -80,7 +80,7 @@ class MainActivity : Activity(), RecognitionListener {
         micIcon = findViewById(R.id.mic)
         idleHints = findViewById(R.id.idleHints)
         stopHint = findViewById(R.id.stopHint)
-        sounds = Sounds(this)
+        sounds = Sounds()
         state?.let {
             activityStart = it.getLong("activityStart")
             activityElapsed = it.getLong("activityElapsed")
@@ -232,14 +232,14 @@ class MainActivity : Activity(), RecognitionListener {
                 countdownView.text = ""
                 micIcon.visibility = View.VISIBLE
             }
-            // lascia finire la conferma a voce
+            // lascia finire il suono di conferma
             Command.Exit -> handler.postDelayed({ finishAndRemoveTask() }, sounds.confirmMs + 100)
             Command.BadCountdown -> Unit
         }
         showListening()
     }
 
-    /** Dice "bene"; intanto il microfono è in pausa, così l'app non ascolta sé stessa. */
+    /** Suona la conferma; intanto il microfono è in pausa, così l'app non ascolta sé stessa. */
     private fun confirm() {
         speech?.setPause(true)
         speech?.reset()

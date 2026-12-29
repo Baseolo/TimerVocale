@@ -29,7 +29,7 @@ Serve Android 8.0 o successivo.
 Esempi di durata: «trenta secondi», «due minuti», «un minuto e trenta secondi»,
 «un minuto e mezzo», «mezzo minuto». L'unità serve: «countdown trenta» non è accettato.
 
-Quando riconosce un comando, l'app risponde «bene».
+Quando riconosce un comando, l'app emette due note che salgono.
 
 ### Suoni del countdown
 
@@ -111,7 +111,7 @@ In `app/src/main/java/it/timervocale`:
 | `Commands.kt` | Frasi riconosciute e loro interpretazione |
 | `MainActivity.kt` | Ascolto, timer e schermo |
 | `RingLayout.kt` | Anello colorato del countdown |
-| `Sounds.kt` | Suoni e conferma «bene» |
+| `Sounds.kt` | Suoni del countdown e di conferma |
 | `Format.kt` | Formato dei tempi |
 
 I colori sono in `app/src/main/res/values/colors.xml`.

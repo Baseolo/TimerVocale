@@ -46,11 +46,5 @@ foreach ($v in $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Nam
     $lines += "$f|$($c[1])|$($c[2])|$($c[0])"
   }
 }
-# la conferma "bene" detta dall'app non deve valere come comando
-$s.SetOutputToWaveFile((Join-Path $Out 'conferma.wav'), $fmt)
-$p = New-Object System.Speech.Synthesis.PromptBuilder([Globalization.CultureInfo]'it-IT')
-$p.AppendBreak([TimeSpan]::FromMilliseconds(600)); $p.AppendText('Bene'); $p.AppendBreak([TimeSpan]::FromMilliseconds(2000))
-$s.Speak($p); $s.SetOutputToNull()
-$lines += 'conferma.wav|1||bene', 'conferma.wav|0||bene'
 [IO.File]::WriteAllLines((Join-Path $Out 'cases.txt'), $lines)
 "$n file"
