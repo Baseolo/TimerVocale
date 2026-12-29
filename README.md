@@ -23,11 +23,13 @@ Serve Android 8.0 o successivo.
 | «fine attività» | Ferma il timer; il tempo resta visibile |
 | «countdown» + durata | Avvia il countdown grande al centro |
 | «stop» | Ferma il countdown e torna in ascolto dei comandi |
+| «azzera», «azzera tutto», «resetta» o «ricomincia» | Ferma e azzera timer e countdown |
+| «esci» | Chiude l'app (non durante il countdown) |
 
 Esempi di durata: «trenta secondi», «due minuti», «un minuto e trenta secondi»,
 «un minuto e mezzo», «mezzo minuto». L'unità serve: «countdown trenta» non è accettato.
 
-Quando riconosce un comando, l'app risponde «ok».
+Quando riconosce un comando, l'app risponde «bene».
 
 ### Suoni del countdown
 
@@ -41,7 +43,7 @@ Il volume è quello dei contenuti multimediali.
 
 ### Da sapere
 
-- Durante il countdown viene ascoltato solo «stop».
+- Durante il countdown vengono ascoltati solo «stop» e i comandi per azzerare.
 - Lo schermo resta acceso finché l'app è aperta. Bloccando il telefono o cambiando app
   l'ascolto si interrompe, e riprende al ritorno.
 
@@ -109,7 +111,7 @@ In `app/src/main/java/it/timervocale`:
 | `Commands.kt` | Frasi riconosciute e loro interpretazione |
 | `MainActivity.kt` | Ascolto, timer e schermo |
 | `RingLayout.kt` | Anello colorato del countdown |
-| `Sounds.kt` | Suoni e conferma «ok» |
+| `Sounds.kt` | Suoni e conferma «bene» |
 | `Format.kt` | Formato dei tempi |
 
 I colori sono in `app/src/main/res/values/colors.xml`.

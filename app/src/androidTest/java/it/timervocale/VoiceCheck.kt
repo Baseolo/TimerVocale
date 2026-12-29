@@ -53,9 +53,9 @@ class VoiceCheck : Instrumentation() {
                 if (!ok) failed++
                 out.append("${if (ok) "OK  " else "FAIL"} \"$phrase\" -> $got  sentito=$heard\n")
             }
-            // senza vocabolario ridotto: la conferma si capisce davvero come "ok"?
+            // senza vocabolario ridotto: la conferma si capisce davvero come "bene"?
             Recognizer(model, 16000f).use { free ->
-                val pcm = context.assets.open("ok.wav").readBytes().drop(44).toByteArray()
+                val pcm = context.assets.open("conferma.wav").readBytes().drop(44).toByteArray()
                 free.acceptWaveForm(pcm, pcm.size)
                 out.append("conferma, ascolto libero: ${free.finalResult}\n")
             }

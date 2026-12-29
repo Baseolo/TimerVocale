@@ -56,6 +56,15 @@ fun Instrumentation.screenCheck() {
         val end = text(R.id.activityTimer)
         Thread.sleep(1500)
         check("attività ferma", R.id.activityTimer, end)
+        run(Command.StartActivity)
+        run(Command.Countdown(40))
+        Thread.sleep(1300)
+        run(Command.Reset)
+        Thread.sleep(1300)
+        check("azzerato", R.id.activityTimer, "Attività 0:00:00")
+        check("countdown vuoto", R.id.countdown, "")
+        check("in ascolto dopo azzera", R.id.status, listening)
+        shot("5_azzerato")
         repeat(3) {
             runOnMainSync { callActivityOnPause(a); callActivityOnStop(a) }
             runOnMainSync { callActivityOnRestart(a); callActivityOnStart(a); callActivityOnResume(a) }
@@ -63,6 +72,18 @@ fun Instrumentation.screenCheck() {
         Thread.sleep(500)
         check("dopo background", R.id.status, listening)
         shot("3_fine")
+        run(Command.Exit)
+        val exitAt = System.currentTimeMillis()
+        fun waited() = System.currentTimeMillis() - exitAt
+        while (!a.isFinishing && waited() < 3000) Thread.sleep(50)
+        val finishing = waited()
+        while (a.hasWindowFocus() && waited() < 5000) Thread.sleep(50)
+        val hidden = waited()
+        // la distruzione vera e propria può arrivare più tardi: la decide Android
+        while (!a.isDestroyed && waited() < 15000) Thread.sleep(50)
+        val closed = a.isFinishing && !a.hasWindowFocus() && a.isDestroyed
+        if (!closed) ok = false
+        log.append("${if (closed) "OK  " else "FAIL"} esci: chiusura $finishing ms, nascosta $hidden ms, distrutta ${waited()} ms\n")
     } catch (e: Throwable) {
         ok = false
         log.append(e.stackTraceToString())

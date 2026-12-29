@@ -38,6 +38,20 @@ class CommandsTest {
         assertNull(parseCommand("inizio [unk] attività"))
     }
 
+    @Test fun reset() {
+        for (t in listOf("azzera", "azzera tutto", "resetta", "ricomincia", "[unk] resetta tutto")) {
+            assertEquals(t, Command.Reset, parseCommand(t))
+            assertEquals(t, Command.Reset, VoiceInterpreter().onFinal(t, true, 0))
+        }
+        assertNull(parseCommand("tutto"))
+        assertNull(parseCommand("azzera [unk] tutto"))
+    }
+
+    @Test fun exit() {
+        assertEquals(Command.Exit, VoiceInterpreter().onFinal("esci", false, 0))
+        assertNull(VoiceInterpreter().onFinal("esci", true, 0))
+    }
+
     @Test fun onlyStopDuringCountdown() {
         val v = VoiceInterpreter()
         assertNull(v.onFinal("countdown un minuto", true, 0))

@@ -11,6 +11,16 @@ $cases = @(
   @("fine attivit$q", 0, 'EndActivity'),
   @('stop', 1, 'Stop'),
   @('stop', 0, ''),
+  @('azzera', 0, 'Reset'),
+  @('azzera tutto', 1, 'Reset'),
+  @('resetta', 1, 'Reset'),
+  @('ricomincia', 0, 'Reset'),
+  @('ricomincia', 1, 'Reset'),
+  @('esci', 0, 'Exit'),
+  @('esci', 1, ''),
+  @('lui esce sempre alle sei', 0, ''),
+  @('sei', 0, ''),
+  @('hai mangiato tutto il pane', 1, ''),
   @('cauntdaun un minuto', 0, 'Countdown(seconds=60)'),
   @('cauntdaun trenta secondi', 0, 'Countdown(seconds=30)'),
   @('cauntdaun due minuti e trenta secondi', 0, 'Countdown(seconds=150)'),
@@ -36,11 +46,11 @@ foreach ($v in $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Nam
     $lines += "$f|$($c[1])|$($c[2])|$($c[0])"
   }
 }
-# la conferma "ok" detta dall'app non deve valere come comando
-$s.SetOutputToWaveFile((Join-Path $Out 'ok.wav'), $fmt)
+# la conferma "bene" detta dall'app non deve valere come comando
+$s.SetOutputToWaveFile((Join-Path $Out 'conferma.wav'), $fmt)
 $p = New-Object System.Speech.Synthesis.PromptBuilder([Globalization.CultureInfo]'it-IT')
-$p.AppendBreak([TimeSpan]::FromMilliseconds(600)); $p.AppendText('Ok'); $p.AppendBreak([TimeSpan]::FromMilliseconds(2000))
+$p.AppendBreak([TimeSpan]::FromMilliseconds(600)); $p.AppendText('Bene'); $p.AppendBreak([TimeSpan]::FromMilliseconds(2000))
 $s.Speak($p); $s.SetOutputToNull()
-$lines += 'ok.wav|1||ok', 'ok.wav|0||ok'
+$lines += 'conferma.wav|1||bene', 'conferma.wav|0||bene'
 [IO.File]::WriteAllLines((Join-Path $Out 'cases.txt'), $lines)
 "$n file"

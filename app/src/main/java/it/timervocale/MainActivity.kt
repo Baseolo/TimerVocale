@@ -223,18 +223,29 @@ class MainActivity : Activity(), RecognitionListener {
                 handler.postDelayed(countdownTick, 1000)
             }
             Command.Stop -> endCountdown()
+            Command.Reset -> {
+                handler.removeCallbacks(activityTick)
+                activityStart = 0
+                activityElapsed = 0
+                showActivity()
+                endCountdown()
+                countdownView.text = ""
+                micIcon.visibility = View.VISIBLE
+            }
+            // lascia finire la conferma a voce
+            Command.Exit -> handler.postDelayed({ finishAndRemoveTask() }, sounds.confirmMs + 100)
             Command.BadCountdown -> Unit
         }
         showListening()
     }
 
-    /** Dice "ok"; intanto il microfono è in pausa, così l'app non ascolta sé stessa. */
+    /** Dice "bene"; intanto il microfono è in pausa, così l'app non ascolta sé stessa. */
     private fun confirm() {
         speech?.setPause(true)
         speech?.reset()
         handler.removeCallbacks(resumeListening)
-        handler.postDelayed(resumeListening, sounds.okMs + 150)
-        sounds.playOk()
+        handler.postDelayed(resumeListening, sounds.confirmMs + 150)
+        sounds.playConfirm()
     }
 
     private fun endCountdown() {

@@ -30,18 +30,18 @@ class Sounds(context: Context) {
         Cue.END to track(tone(hz = 1500.0, ms = 350, volume = 0.95, square = true)),
     )
 
-    // voce femminile registrata: PCM 16 bit mono 44,1 kHz
-    private val okPcm = context.resources.openRawResource(R.raw.ok).use { it.readBytes() }.let { bytes ->
+    // "bene", voce femminile registrata: PCM 16 bit mono 44,1 kHz
+    private val confirmPcm = context.resources.openRawResource(R.raw.conferma).use { it.readBytes() }.let { bytes ->
         ShortArray(bytes.size / 2).also {
             ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it)
         }
     }
-    private val okTrack = track(okPcm)
-    val okMs = okPcm.size * 1000L / RATE
+    private val confirmTrack = track(confirmPcm)
+    val confirmMs = confirmPcm.size * 1000L / RATE
 
     fun play(cue: Cue) = restart(tracks.getValue(cue))
 
-    fun playOk() = restart(okTrack)
+    fun playConfirm() = restart(confirmTrack)
 
     private fun restart(t: AudioTrack) {
         t.stop()
@@ -51,7 +51,7 @@ class Sounds(context: Context) {
 
     fun release() {
         tracks.values.forEach { it.release() }
-        okTrack.release()
+        confirmTrack.release()
     }
 
     private fun tone(hz: Double, ms: Int, volume: Double, square: Boolean): ShortArray {

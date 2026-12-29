@@ -5,6 +5,10 @@ sealed interface Command {
     data object EndActivity : Command
     data class Countdown(val seconds: Int) : Command
     data object Stop : Command
+    /** Ferma e azzera timer e countdown. */
+    data object Reset : Command
+    /** Chiude l'app. */
+    data object Exit : Command
     /** Ha detto "countdown" ma il tempo non è comprensibile. */
     data object BadCountdown : Command
 }
@@ -29,12 +33,18 @@ val ITALIAN_NUMBERS: Map<String, Int> = buildMap {
 }
 
 private const val UNKNOWN = "[unk]"
+private val RESET_WORDS = listOf("azzera", "resetta", "ricomincia")
 
 /** Frasi che il riconoscitore deve aspettarsi; tutto il resto diventa [unk]. */
 fun grammarPhrases(): List<String> = buildList {
     add("inizio attività")
     add("fine attività")
     add("stop")
+    add("esci")
+    for (word in RESET_WORDS) {
+        add(word)
+        add("$word tutto")
+    }
     add("countdown")
     add("countdown un minuto")
     add("countdown un minuto e mezzo")
@@ -58,7 +68,9 @@ fun parseCommand(text: String): Command? {
     when (words) {
         listOf("inizio", "attività") -> return Command.StartActivity
         listOf("fine", "attività") -> return Command.EndActivity
+        listOf("esci") -> return Command.Exit
     }
+    if (words.firstOrNull() in RESET_WORDS && words.drop(1).all { it == "tutto" }) return Command.Reset
     if (words.isNotEmpty() && words.all { it == "stop" }) return Command.Stop
     val start = words.lastIndexOf("countdown")
     if (start < 0) return null
@@ -96,7 +108,7 @@ internal fun parseDuration(words: List<String>): Int? {
 
 /**
  * Trasforma i risultati del riconoscitore in comandi.
- * Durante il countdown ascolta solo "stop"; altrimenti solo gli altri comandi.
+ * Durante il countdown ascolta solo "stop" e "azzera"; altrimenti tutto tranne "stop".
  */
 class VoiceInterpreter {
     private var stopPartials = 0
@@ -119,7 +131,9 @@ class VoiceInterpreter {
         if (text.isBlank()) return null
         val pending = pendingSince?.let { nowMs - it < PENDING_MS } == true
         pendingSince = null
-        if (countdownRunning) return parseCommand(text).takeIf { it == Command.Stop }
+        if (countdownRunning) {
+            return parseCommand(text).takeIf { it == Command.Stop || it == Command.Reset }
+        }
 
         // "countdown" ... pausa ... "due minuti"
         var command = parseCommand(text)
